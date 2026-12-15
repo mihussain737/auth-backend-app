@@ -45,12 +45,14 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint) .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers( HttpMethod.POST,"/api/auth/login",  "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/api/auth/logout").authenticated()
                         .requestMatchers("/api/test/admin")
                         .hasRole("ADMIN")
                         .requestMatchers("/api/test/user")
                         .hasRole("USER")
                         .anyRequest().authenticated()
                 )
+                .logout(logout -> logout.disable())
                 .addFilterBefore(jwtAuthenticationFilter,UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

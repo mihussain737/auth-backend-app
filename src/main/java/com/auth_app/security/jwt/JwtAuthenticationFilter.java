@@ -2,6 +2,7 @@ package com.auth_app.security.jwt;
 
 import com.auth_app.exception.JwtAuthenticationException;
 import com.auth_app.security.AuthenticationEntryPointImpl;
+import com.auth_app.service.impl.TokenBlackListService;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -9,6 +10,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,6 +34,9 @@ public class JwtAuthenticationFilter
 
     private final AuthenticationEntryPointImpl authenticationEntryPoint;
 
+    @Autowired
+    private TokenBlackListService tokenBlacklistService;
+
     @Override
     protected void doFilterInternal( HttpServletRequest request, HttpServletResponse response,FilterChain filterChain) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
@@ -39,8 +44,18 @@ public class JwtAuthenticationFilter
             filterChain.doFilter(request, response);
             return;
         }
-
         String token = authHeader.substring(7);
+        if (tokenBlacklistService.isTokenBlacklisted(token)) {
+            SecurityContextHolder.clearContext();
+            response.setStatus(
+                    HttpServletResponse.SC_UNAUTHORIZED
+            );
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"message\":\"Token has been revoked. Please login again.\"}"
+            );
+            return;
+        }
         try {
             String username = jwtUtils.getUsernameFromToken(token);
             if (username == null || username.isBlank()) {
