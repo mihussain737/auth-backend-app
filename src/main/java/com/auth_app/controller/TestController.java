@@ -17,4 +17,9 @@ public class TestController {
     public String testAdmin(){
         return "Test Admin API is working!";
     }
+
+    @GetMapping("/public")
+    public String testPublic(){
+        return "Test Public API is working!";
+    }
 }

@@ -23,7 +23,7 @@ public class TokenBlackListService {
         return blackListToken.containsKey(token);
     }
 
-    @Scheduled(fixedRate = 60000)
+    @Scheduled(fixedRate = 600000)
     public void removeExpiredTokens() {
         log.info("Removing expired tokens");
         long currentTime = System.currentTimeMillis();
