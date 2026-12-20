@@ -6,6 +6,7 @@ import com.auth_app.dto.RegisterRequest;
 import com.auth_app.dto.UserResponse;
 import com.auth_app.entity.Role;
 import com.auth_app.entity.User;
+import com.auth_app.exception.ResourceAlreadyExistException;
 import com.auth_app.repository.RoleRepository;
 import com.auth_app.repository.UserRepository;
 import com.auth_app.security.UserDetailImpl;
@@ -65,16 +66,16 @@ public class AuthServiceImpl implements AuthService {
         if (userRepository.existsByUsername(
                 request.getUsername())) {
 
-            throw new IllegalArgumentException(
-                    "Username already exists"
+            throw new ResourceAlreadyExistException(
+                    "Username already exists","Username"
             );
         }
 
         if (userRepository.existsByEmail(
                 request.getEmail())) {
 
-            throw new IllegalArgumentException(
-                    "Email already exists"
+            throw new ResourceAlreadyExistException(
+                    "Email already exists","Email"
             );
         }
 
